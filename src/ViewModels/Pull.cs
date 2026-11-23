@@ -69,9 +69,7 @@ namespace SourceGit.ViewModels
             Current = repo.CurrentBranch;
             CanTerminate = true;
 
-            DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
-                Models.DealWithLocalChanges.StashAndReapply :
-                Models.DealWithLocalChanges.DoNothing;
+            DealWithLocalChanges = Models.DealWithLocalChanges.StashAndReapply;
 
             if (specifiedRemoteBranch != null)
             {
