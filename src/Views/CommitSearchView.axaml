@@ -179,7 +179,7 @@
         <Style Selector="ListBoxItem">
           <Setter Property="Margin" Value="0"/>
           <Setter Property="Padding" Value="0"/>
-          <Setter Property="Height" Value="28"/>
+          <Setter Property="Height" Value="43"/>
           <Setter Property="CornerRadius" Value="4"/>
         </Style>
       </ListBox.Styles>
@@ -192,7 +192,7 @@
 
       <ListBox.ItemTemplate>
         <DataTemplate DataType="m:Commit">
-          <Grid>
+          <Grid RowDefinitions="23,*" DataContextChanged="OnResultDataContextChanged">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="24"/>
               <ColumnDefinition Width="*"/>
@@ -210,6 +210,19 @@
                                  Timestamp="{Binding CommitterTime}"
                                  Foreground="{DynamicResource Brush.FG2}"
                                  HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                  Margin="2,0,4,0" ColumnDefinitions="Auto,*"
+                  IsVisible="{Binding ContainingBranches, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <Path Width="11" Height="11" Margin="0,0,5,0"
+                    VerticalAlignment="Top"
+                    Fill="{DynamicResource Brush.FG1}" Data="{StaticResource Icons.Branch}"/>
+              <TextBlock Grid.Column="1" FontSize="11"
+                         Foreground="{DynamicResource Brush.FG1}" Text="{Binding ContainingBranches}" TextTrimming="CharacterEllipsis">
+                <ToolTip.Tip>
+                  <TextBlock MaxWidth="440" TextWrapping="Wrap" Text="{Binding ContainingBranches}"/>
+                </ToolTip.Tip>
+              </TextBlock>
+            </Grid>
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>

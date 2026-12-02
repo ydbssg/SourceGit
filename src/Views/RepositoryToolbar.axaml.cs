@@ -205,6 +205,15 @@ namespace SourceGit.Views
             }
         }
 
+        private async void PullAndPush(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository repo)
+            {
+                e.Handled = true;
+                await repo.PullAsync(autoStart: false, pushAfterPull: true);
+            }
+        }
+
         private async void PushDirectlyByHotKey(object sender, RoutedEventArgs e)
         {
             if (App.GetLauncher() is { CommandPalette: { } } launcher)

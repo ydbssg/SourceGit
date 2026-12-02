@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
@@ -118,8 +118,23 @@ namespace SourceGit.ViewModels
 
         public override async Task<bool> Sure()
         {
+            using var cancellation = new CancellationTokenSource();
+            _cancellation = cancellation;
+            try
+            {
+                var result = await ExecuteAsync(this, cancellation.Token);
+                return result.ClosePopup;
+            }
+            finally
+            {
+                _cancellation = null;
+            }
+        }
+
+        internal async Task<(bool ClosePopup, bool CanPush)> ExecuteAsync(Popup progress, CancellationToken token)
+        {
             if (SelectedRemote is not { } remote || SelectedBranch is not { } branch)
-                return false;
+                return (false, false);
 
             var onlySelectedRemoteBranch = OnlySelectedRemoteBranch;
             var pull = new Commands.Pull(
@@ -133,10 +148,7 @@ namespace SourceGit.ViewModels
             using var lockWatcher = _repo.LockWatcher();
 
             var log = _repo.CreateLog(App.Text("Operation.Pull"));
-            Use(log);
-
-            _cancellation = new CancellationTokenSource();
-            var token = _cancellation.Token;
+            progress.Use(log);
 
             // With an explicit branch, Git only fetches that ref during pull. Refresh the
             // remote list first so the subsequent pull still integrates the chosen branch.
@@ -146,8 +158,7 @@ namespace SourceGit.ViewModels
                 if (!await fetch.WithCancellation(token).Use(log).ExecAsync() || token.IsCancellationRequested)
                 {
                     log.Complete();
-                    _cancellation = null;
-                    return false;
+                    return (false, false);
                 }
             }
 
@@ -166,8 +177,7 @@ namespace SourceGit.ViewModels
                     {
                         log.Complete();
                         _repo.MarkWorkingCopyDirtyManually();
-                        _cancellation = null;
-                        return false;
+                        return (false, false);
                     }
 
                     needPopStash = true;
@@ -180,6 +190,7 @@ namespace SourceGit.ViewModels
 
             bool rs = false;
             var abortedBySpreadsheetDialog = false;
+            var stashRestored = true;
             if (!token.IsCancellationRequested)
             {
                 var alreadyInProgress = SpreadsheetPullConflict.HasPendingOperation(_repo);
@@ -195,7 +206,7 @@ namespace SourceGit.ViewModels
                 if (rs)
                     await _repo.AutoUpdateSubmodulesAsync(log);
                 if (needPopStash && (rs || abortedBySpreadsheetDialog))
-                    await new Commands.Stash(_repo.FullPath).Use(log).PopAsync("stash@{0}");
+                    stashRestored = await new Commands.Stash(_repo.FullPath).Use(log).PopAsync("stash@{0}");
             }
 
             log.Complete();
@@ -206,8 +217,7 @@ namespace SourceGit.ViewModels
                 _repo.NavigateToCommit(head, true);
             }
 
-            _cancellation = null;
-            return rs || abortedBySpreadsheetDialog;
+            return (rs || abortedBySpreadsheetDialog, rs && stashRestored && !token.IsCancellationRequested);
         }
 
         public override void Terminate()

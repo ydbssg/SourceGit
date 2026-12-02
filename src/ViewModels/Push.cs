@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
@@ -169,14 +169,25 @@ namespace SourceGit.ViewModels
 
         public override async Task<bool> Sure()
         {
+            using var cancellation = new CancellationTokenSource();
+            _cancellation = cancellation;
+            try
+            {
+                return await ExecuteAsync(this, cancellation.Token);
+            }
+            finally
+            {
+                _cancellation = null;
+            }
+        }
+
+        internal async Task<bool> ExecuteAsync(Popup progress, CancellationToken token)
+        {
             using var lockWatcher = _repo.LockWatcher();
-            ProgressDescription = App.Text("Progress.Push", _selectedLocalBranch.Name, _selectedRemoteBranch.FriendlyName);
+            progress.ProgressDescription = App.Text("Progress.Push", _selectedLocalBranch.Name, _selectedRemoteBranch.FriendlyName);
 
             var log = _repo.CreateLog(App.Text("Operation.Push"));
-            Use(log);
-
-            _cancellation = new CancellationTokenSource();
-            var token = _cancellation.Token;
+            progress.Use(log);
 
             var succ = await new Commands.Push(
                 _repo.FullPath,
@@ -190,8 +201,6 @@ namespace SourceGit.ViewModels
                 NoVerify).WithCancellation(token).Use(log).ExecAsync();
 
             log.Complete();
-
-            _cancellation = null;
             return succ;
         }
 

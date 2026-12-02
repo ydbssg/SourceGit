@@ -34,6 +34,12 @@ namespace SourceGit.Models
             set => SetProperty(ref _isHighlightedInGraph, value);
         }
 
+        public string ContainingBranches
+        {
+            get => _containingBranches;
+            set => SetProperty(ref _containingBranches, value);
+        }
+
         public bool IsCommitterVisible => !Author.Equals(Committer) || AuthorTime != CommitterTime;
         public bool IsCurrentHead => Decorators.Find(x => x.Type is DecoratorType.CurrentBranchHead or DecoratorType.CurrentCommitHead) != null;
         public bool HasDecorators => Decorators.Count > 0;
@@ -126,6 +132,7 @@ namespace SourceGit.Models
         }
 
         private bool _isHighlightedInGraph = false;
+        private string _containingBranches = null;
     }
 
     public class CommitFullMessage

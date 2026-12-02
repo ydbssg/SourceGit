@@ -1,3 +1,5 @@
+using System;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -18,6 +20,12 @@ namespace SourceGit.Views
 
             if (change.Property == IsVisibleProperty && IsVisible)
                 Dispatcher.UIThread.Post(() => TxtSearchCommitsBox.Focus(NavigationMethod.Directional), DispatcherPriority.Background);
+        }
+
+        private async void OnResultDataContextChanged(object sender, EventArgs e)
+        {
+            if (DataContext is ViewModels.SearchCommitContext search && sender is Control { DataContext: Models.Commit commit })
+                await search.QueryContainingBranchesAsync(commit);
         }
 
         private void OnSearchBoxKeyDown(object _, KeyEventArgs e)

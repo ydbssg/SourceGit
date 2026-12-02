@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             x:Class="SourceGit.Views.PullAndPush"
+             x:DataType="vm:PullAndPush">
+  <ScrollViewer MaxHeight="440" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="5">
+      <v:Pull DataContext="{Binding PullOptions}"/>
+      <Separator Margin="8,0"/>
+      <v:Push DataContext="{Binding PushOptions}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

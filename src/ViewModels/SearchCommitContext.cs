@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
@@ -78,6 +79,7 @@ namespace SourceGit.ViewModels
 
         public void ClearFilter()
         {
+            CancelSearch();
             Filter = string.Empty;
             Selected = null;
             Results = null;
@@ -90,6 +92,7 @@ namespace SourceGit.ViewModels
 
         public void StartSearch()
         {
+            CancelSearch();
             Results = null;
             Selected = null;
             Suggestions = null;
@@ -99,39 +102,41 @@ namespace SourceGit.ViewModels
 
             IsQuerying = true;
 
-            if (_cancellation is { IsCancellationRequested: false })
-                _cancellation.Cancel();
-
             _cancellation = new();
             var token = _cancellation.Token;
+            var method = (Models.CommitSearchMethod)_method;
+            var filter = _filter;
+            var onlySearchCurrentBranch = _onlySearchCurrentBranch;
 
             Task.Run(async () =>
             {
                 var result = new List<Models.Commit>();
-                var method = (Models.CommitSearchMethod)_method;
 
                 if (method == Models.CommitSearchMethod.BySHA)
                 {
-                    var isCommitSHA = await new Commands.IsCommitSHA(_repo, _filter)
+                    var isCommitSHA = await new Commands.IsCommitSHA(_repo, filter)
                         .GetResultAsync()
                         .ConfigureAwait(false);
 
                     if (isCommitSHA)
                     {
-                        var commit = await new Commands.QuerySingleCommit(_repo, _filter)
+                        var commit = await new Commands.QuerySingleCommit(_repo, filter)
                             .GetResultAsync()
                             .ConfigureAwait(false);
 
-                        commit.IsMerged = await new Commands.IsAncestor(_repo, commit.SHA, "HEAD")
-                            .GetResultAsync()
-                            .ConfigureAwait(false);
+                        if (commit != null)
+                        {
+                            commit.IsMerged = await new Commands.IsAncestor(_repo, commit.SHA, "HEAD")
+                                .GetResultAsync()
+                                .ConfigureAwait(false);
 
-                        result.Add(commit);
+                            result.Add(commit);
+                        }
                     }
                 }
-                else if (_onlySearchCurrentBranch)
+                else if (onlySearchCurrentBranch)
                 {
-                    result = await new Commands.QueryCommits(_repo, _filter, method, true)
+                    result = await new Commands.QueryCommits(_repo, filter, method, true)
                         .GetResultAsync()
                         .ConfigureAwait(false);
 
@@ -140,7 +145,7 @@ namespace SourceGit.ViewModels
                 }
                 else
                 {
-                    result = await new Commands.QueryCommits(_repo, _filter, method, false)
+                    result = await new Commands.QueryCommits(_repo, filter, method, false)
                         .GetResultAsync()
                         .ConfigureAwait(false);
 
@@ -171,18 +176,59 @@ namespace SourceGit.ViewModels
             }, token);
         }
 
+        public async Task QueryContainingBranchesAsync(Models.Commit commit)
+        {
+            if (_cancellation == null || Results?.Contains(commit) != true || !_queriedBranches.Add(commit))
+                return;
+
+            var token = _cancellation.Token;
+            try
+            {
+                await _branchQuerySlots.WaitAsync(token);
+                try
+                {
+                    var branches = await new Commands.QueryRefsContainsCommit(_repo, commit.SHA, branchesOnly: true).GetResultAsync();
+                    if (token.IsCancellationRequested)
+                        return;
+
+                    var names = branches.OrderByDescending(branch => commit.Decorators.Exists(decorator =>
+                            (decorator.Type is Models.DecoratorType.CurrentBranchHead or Models.DecoratorType.LocalBranchHead or Models.DecoratorType.RemoteBranchHead) &&
+                            decorator.Name.Equals(branch.Name, StringComparison.Ordinal)))
+                        .Select(branch => branch.Name);
+
+                    commit.ContainingBranches = branches.Count > 0
+                        ? string.Join(", ", names)
+                        : App.Text("Repository.Search.NoContainingBranch");
+                }
+                finally
+                {
+                    _branchQuerySlots.Release();
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+            }
+        }
+
         public void EndSearch()
         {
-            if (_cancellation is { IsCancellationRequested: false })
-                _cancellation.Cancel();
+            CancelSearch();
 
             _worktreeFiles = null;
             _authors = null;
 
-            IsQuerying = false;
             Suggestions = null;
             Results = null;
             GC.Collect();
+        }
+
+        private void CancelSearch()
+        {
+            _cancellation?.Cancel();
+            _cancellation?.Dispose();
+            _cancellation = null;
+            _queriedBranches.Clear();
+            IsQuerying = false;
         }
 
         private void UpdateSuggestions()
@@ -287,6 +333,8 @@ namespace SourceGit.ViewModels
 
         private string _repo = null;
         private Histories _histories = null;
+        private readonly SemaphoreSlim _branchQuerySlots = new(3);
+        private readonly HashSet<Models.Commit> _queriedBranches = [];
         private CancellationTokenSource _cancellation = null;
         private int _method = (int)Models.CommitSearchMethod.ByMessage;
         private string _filter = string.Empty;

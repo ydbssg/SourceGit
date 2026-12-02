@@ -701,7 +701,7 @@ namespace SourceGit.ViewModels
                 ShowPopup(new Fetch(this));
         }
 
-        public async Task PullAsync(bool autoStart)
+        public async Task PullAsync(bool autoStart, bool pushAfterPull = false)
         {
             if (IsBare || !CanCreatePopup())
                 return;
@@ -712,9 +712,15 @@ namespace SourceGit.ViewModels
                 return;
             }
 
-            if (_currentBranch == null)
+            if (_currentBranch == null || (pushAfterPull && _currentBranch.IsDetachedHead))
             {
                 SendNotification(App.Text("Diagnostics.NoCurrentBranch"), true);
+                return;
+            }
+
+            if (pushAfterPull)
+            {
+                ShowPopup(new PullAndPush(this));
                 return;
             }
 

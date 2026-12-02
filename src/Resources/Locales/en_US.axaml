@@ -874,6 +874,7 @@
   <x:String x:Key="Text.Repository.FilterCommits.Exclude" xml:space="preserve">Hide in commit graph</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Expand" xml:space="preserve">Expand Filters</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Include" xml:space="preserve">Filter in commit graph</x:String>
+  <x:String x:Key="Text.Repository.FilterCommits.ShowBranchException" xml:space="preserve">Show this branch in commit graph</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Summary" xml:space="preserve">filter(s) enabled</x:String>
   <x:String x:Key="Text.Repository.FocusOnCurrentBranch" xml:space="preserve">Focus on Current Branch
   
@@ -904,6 +905,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Repository.Search.BySHA" xml:space="preserve">SHA</x:String>
   <x:String x:Key="Text.Repository.Search.InCurrentBranch" xml:space="preserve">Current Branch</x:String>
   <x:String x:Key="Text.Repository.Search.Method" xml:space="preserve">SEARCH BY</x:String>
+  <x:String x:Key="Text.Repository.Search.NoContainingBranch" xml:space="preserve">No containing branch</x:String>
   <x:String x:Key="Text.Repository.Search.ToolTip" xml:space="preserve">Search Commits</x:String>
   <x:String x:Key="Text.Repository.ShowDecoratedCommitsOnly" xml:space="preserve">Decorated commits only</x:String>
   <x:String x:Key="Text.Repository.ShowFirstParentOnly" xml:space="preserve">First-parent only</x:String>
@@ -924,6 +926,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Repository.Terminal" xml:space="preserve">Open in Terminal</x:String>
   <x:String x:Key="Text.Repository.Toolbar.Fetch" xml:space="preserve">Fetch</x:String>
   <x:String x:Key="Text.Repository.Toolbar.Pull" xml:space="preserve">Pull</x:String>
+  <x:String x:Key="Text.Repository.Toolbar.PullPush" xml:space="preserve">Pull &amp; Push</x:String>
   <x:String x:Key="Text.Repository.Toolbar.Push" xml:space="preserve">Push</x:String>
   <x:String x:Key="Text.Repository.Toolbar.Stash" xml:space="preserve">Stash</x:String>
   <x:String x:Key="Text.Repository.ViewLogs" xml:space="preserve">View Logs</x:String>
@@ -1285,6 +1288,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Operation.MoveSubmodule" xml:space="preserve">Move Submodule</x:String>
   <x:String x:Key="Text.Operation.PruneRemote" xml:space="preserve">Prune Remote '{0}'</x:String>
   <x:String x:Key="Text.Operation.Pull" xml:space="preserve">Pull</x:String>
+  <x:String x:Key="Text.PullPush.BranchChanged" xml:space="preserve">The current branch or repository operation changed. Pull and push stopped.</x:String>
   <x:String x:Key="Text.Operation.PullPush" xml:space="preserve">Pull and Push</x:String>
   <x:String x:Key="Text.Operation.Push" xml:space="preserve">Push</x:String>
   <x:String x:Key="Text.Operation.PushRevision" xml:space="preserve">Push Revision</x:String>

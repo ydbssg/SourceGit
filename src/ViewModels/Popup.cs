@@ -64,7 +64,7 @@ namespace SourceGit.ViewModels
         {
         }
 
-        protected void Use(CommandLog log)
+        protected internal void Use(CommandLog log)
         {
             _log = log;
             _log.Subscribe(this);

@@ -83,6 +83,17 @@
         </StackPanel>
       </Button>
 
+      <Button Classes="icon_button toolbar_action" Click="PullAndPush" IsVisible="{Binding !IsBare}"
+              ToolTip.Tip="{DynamicResource Text.Operation.PullPush}">
+        <StackPanel Classes="toolbar_action">
+          <StackPanel Height="24" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
+            <Path Width="11" Height="11" Data="{StaticResource Icons.Pull}"/>
+            <Path Width="11" Height="11" Data="{StaticResource Icons.Push}"/>
+          </StackPanel>
+          <TextBlock Classes="toolbar_label" Text="{DynamicResource Text.Repository.Toolbar.PullPush}"/>
+        </StackPanel>
+      </Button>
+
       <Rectangle Width="1" Height="16"
                  Margin="4,0"
                  VerticalAlignment="Center"
