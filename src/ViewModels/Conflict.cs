@@ -50,7 +50,9 @@ namespace SourceGit.ViewModels
                 var (mine, theirs) = wc.InProgressContext switch
                 {
                     CherryPickInProgress cherryPick => (_head, cherryPick.Head),
-                    RebaseInProgress rebase => (rebase.Onto, rebase.StoppedAt),
+                    // Rebase checks out the upstream and replays the branch, so Git's
+                    // "ours" is the upstream and "theirs" is the commit being replayed.
+                    RebaseInProgress rebase => (rebase.StoppedAt, rebase.Onto),
                     AmInProgress applying => (_head, (object)"Patch"),
                     RevertInProgress revert => (_head, revert.Head),
                     MergeInProgress merge => (_head, merge.Source),
@@ -76,12 +78,18 @@ namespace SourceGit.ViewModels
 
         public async Task UseTheirsAsync()
         {
-            await _wc.UseTheirsAsync([_change]);
+            if (_wc.InProgressContext is RebaseInProgress)
+                await _wc.UseMineAsync([_change]);
+            else
+                await _wc.UseTheirsAsync([_change]);
         }
 
         public async Task UseMineAsync()
         {
-            await _wc.UseMineAsync([_change]);
+            if (_wc.InProgressContext is RebaseInProgress)
+                await _wc.UseTheirsAsync([_change]);
+            else
+                await _wc.UseMineAsync([_change]);
         }
 
         public MergeConflictEditor CreateOpenMergeEditorRequest()

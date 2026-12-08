@@ -83,11 +83,12 @@ namespace SourceGit.ViewModels
         {
             _repo = repo;
             _filePath = filePath;
+            _userMineIsGitTheirs = repo.InProgressContext is RebaseInProgress;
 
             (Mine, Theirs) = repo.InProgressContext switch
             {
                 CherryPickInProgress cherryPick => (head, cherryPick.Head),
-                RebaseInProgress rebase => (rebase.Onto, rebase.StoppedAt),
+                RebaseInProgress rebase => (rebase.StoppedAt, rebase.Onto),
                 AmInProgress applying => (head, (object)"Patch"),
                 RevertInProgress revert => (head, revert.Head),
                 MergeInProgress merge => (head, merge.Source),
@@ -160,29 +161,21 @@ namespace SourceGit.ViewModels
 
                 if (r.ResolutionType == Models.ConflictResolution.UseOurs)
                 {
-                    foreach (var l in r.OursContent)
-                        builder.Append(l).Append('\n');
+                    AppendContent(builder, MineContentOf(r));
                 }
                 else if (r.ResolutionType == Models.ConflictResolution.UseTheirs)
                 {
-                    foreach (var l in r.TheirsContent)
-                        builder.Append(l).Append('\n');
+                    AppendContent(builder, TheirsContentOf(r));
                 }
                 else if (r.ResolutionType == Models.ConflictResolution.UseBothMineFirst)
                 {
-                    foreach (var l in r.OursContent)
-                        builder.Append(l).Append('\n');
-
-                    foreach (var l in r.TheirsContent)
-                        builder.Append(l).Append('\n');
+                    AppendContent(builder, MineContentOf(r));
+                    AppendContent(builder, TheirsContentOf(r));
                 }
                 else if (r.ResolutionType == Models.ConflictResolution.UseBothTheirsFirst)
                 {
-                    foreach (var l in r.TheirsContent)
-                        builder.Append(l).Append('\n');
-
-                    foreach (var l in r.OursContent)
-                        builder.Append(l).Append('\n');
+                    AppendContent(builder, TheirsContentOf(r));
+                    AppendContent(builder, MineContentOf(r));
                 }
 
                 lastLineIdx = r.EndLineInOriginal + 1;
@@ -252,15 +245,24 @@ namespace SourceGit.ViewModels
                     theirsLines.Add(new());
                     i++;
 
-                    // Collect ours content
+                    // The <<<<<<< side is Git's ours. During rebase that side is the upstream.
                     while (i < lines.Length &&
                            !lines[i].StartsWith("|||||||", StringComparison.Ordinal) &&
                            !lines[i].StartsWith("=======", StringComparison.Ordinal))
                     {
                         line = lines[i];
                         region.OursContent.Add(line);
-                        oursLines.Add(new(Models.ConflictLineType.Ours, line, oursLineNumber++));
-                        theirsLines.Add(new());
+                        if (_userMineIsGitTheirs)
+                        {
+                            oursLines.Add(new());
+                            theirsLines.Add(new(Models.ConflictLineType.Theirs, line, theirsLineNumber++));
+                        }
+                        else
+                        {
+                            oursLines.Add(new(Models.ConflictLineType.Ours, line, oursLineNumber++));
+                            theirsLines.Add(new());
+                        }
+
                         i++;
                     }
 
@@ -281,13 +283,22 @@ namespace SourceGit.ViewModels
                         i++;
                     }
 
-                    // Collect theirs content
+                    // The >>>>>>> side is Git's theirs. During rebase that side is the replayed commit.
                     while (i < lines.Length && !lines[i].StartsWith(">>>>>>>", StringComparison.Ordinal))
                     {
                         line = lines[i];
                         region.TheirsContent.Add(line);
-                        oursLines.Add(new());
-                        theirsLines.Add(new(Models.ConflictLineType.Theirs, line, theirsLineNumber++));
+                        if (_userMineIsGitTheirs)
+                        {
+                            oursLines.Add(new(Models.ConflictLineType.Ours, line, oursLineNumber++));
+                            theirsLines.Add(new());
+                        }
+                        else
+                        {
+                            oursLines.Add(new());
+                            theirsLines.Add(new(Models.ConflictLineType.Theirs, line, theirsLineNumber++));
+                        }
+
                         i++;
                     }
 
@@ -356,53 +367,21 @@ namespace SourceGit.ViewModels
                         // Resolved - show resolved content with color based on resolution type
                         if (resolveType == Models.ConflictResolution.UseBothMineFirst)
                         {
-                            int mineCount = currentRegion.OursContent.Count;
-                            for (int i = 0; i < mineCount; i++)
-                            {
-                                resultLines.Add(new(Models.ConflictLineType.Ours, currentRegion.OursContent[i], resultLineNumber));
-                                resultLineNumber++;
-                            }
-
-                            int theirsCount = currentRegion.TheirsContent.Count;
-                            for (int i = 0; i < theirsCount; i++)
-                            {
-                                resultLines.Add(new(Models.ConflictLineType.Theirs, currentRegion.TheirsContent[i], resultLineNumber));
-                                resultLineNumber++;
-                            }
+                            AppendResultLines(resultLines, ref resultLineNumber, MineContentOf(currentRegion), Models.ConflictLineType.Ours);
+                            AppendResultLines(resultLines, ref resultLineNumber, TheirsContentOf(currentRegion), Models.ConflictLineType.Theirs);
                         }
                         else if (resolveType == Models.ConflictResolution.UseBothTheirsFirst)
                         {
-                            int theirsCount = currentRegion.TheirsContent.Count;
-                            for (int i = 0; i < theirsCount; i++)
-                            {
-                                resultLines.Add(new(Models.ConflictLineType.Theirs, currentRegion.TheirsContent[i], resultLineNumber));
-                                resultLineNumber++;
-                            }
-
-                            int mineCount = currentRegion.OursContent.Count;
-                            for (int i = 0; i < mineCount; i++)
-                            {
-                                resultLines.Add(new(Models.ConflictLineType.Ours, currentRegion.OursContent[i], resultLineNumber));
-                                resultLineNumber++;
-                            }
+                            AppendResultLines(resultLines, ref resultLineNumber, TheirsContentOf(currentRegion), Models.ConflictLineType.Theirs);
+                            AppendResultLines(resultLines, ref resultLineNumber, MineContentOf(currentRegion), Models.ConflictLineType.Ours);
                         }
                         else if (resolveType == Models.ConflictResolution.UseOurs)
                         {
-                            int mineCount = currentRegion.OursContent.Count;
-                            for (int i = 0; i < mineCount; i++)
-                            {
-                                resultLines.Add(new(Models.ConflictLineType.Ours, currentRegion.OursContent[i], resultLineNumber));
-                                resultLineNumber++;
-                            }
+                            AppendResultLines(resultLines, ref resultLineNumber, MineContentOf(currentRegion), Models.ConflictLineType.Ours);
                         }
                         else if (resolveType == Models.ConflictResolution.UseTheirs)
                         {
-                            int theirsCount = currentRegion.TheirsContent.Count;
-                            for (int i = 0; i < theirsCount; i++)
-                            {
-                                resultLines.Add(new(Models.ConflictLineType.Theirs, currentRegion.TheirsContent[i], resultLineNumber));
-                                resultLineNumber++;
-                            }
+                            AppendResultLines(resultLines, ref resultLineNumber, TheirsContentOf(currentRegion), Models.ConflictLineType.Theirs);
                         }
 
                         // Pad with empty lines to match Mine/Theirs panel height
@@ -422,9 +401,11 @@ namespace SourceGit.ViewModels
                         resultLines.Add(new(Models.ConflictLineType.Marker, currentRegion.StartMarker));
                         _lineStates.Add(Models.ConflictLineState.ConflictBlockStart);
 
+                        var gitOursType = _userMineIsGitTheirs ? Models.ConflictLineType.Theirs : Models.ConflictLineType.Ours;
+                        var gitTheirsType = _userMineIsGitTheirs ? Models.ConflictLineType.Ours : Models.ConflictLineType.Theirs;
                         foreach (var line in currentRegion.OursContent)
                         {
-                            resultLines.Add(new(Models.ConflictLineType.Ours, line, resultLineNumber++));
+                            resultLines.Add(new(gitOursType, line, resultLineNumber++));
                             _lineStates.Add(Models.ConflictLineState.ConflictBlock);
                         }
 
@@ -433,7 +414,7 @@ namespace SourceGit.ViewModels
 
                         foreach (var line in currentRegion.TheirsContent)
                         {
-                            resultLines.Add(new(Models.ConflictLineType.Theirs, line, resultLineNumber++));
+                            resultLines.Add(new(gitTheirsType, line, resultLineNumber++));
                             _lineStates.Add(Models.ConflictLineState.ConflictBlock);
                         }
 
@@ -468,7 +449,30 @@ namespace SourceGit.ViewModels
             UnsolvedCount = unsolved.Count;
         }
 
+        private List<string> MineContentOf(Models.ConflictRegion region)
+        {
+            return _userMineIsGitTheirs ? region.TheirsContent : region.OursContent;
+        }
+
+        private List<string> TheirsContentOf(Models.ConflictRegion region)
+        {
+            return _userMineIsGitTheirs ? region.OursContent : region.TheirsContent;
+        }
+
+        private static void AppendContent(StringBuilder builder, List<string> content)
+        {
+            foreach (var line in content)
+                builder.Append(line).Append('\n');
+        }
+
+        private static void AppendResultLines(List<Models.ConflictLine> resultLines, ref int resultLineNumber, List<string> content, Models.ConflictLineType type)
+        {
+            foreach (var line in content)
+                resultLines.Add(new(type, line, resultLineNumber++));
+        }
+
         private readonly Repository _repo;
+        private readonly bool _userMineIsGitTheirs;
         private readonly string _filePath;
         private string _originalContent = string.Empty;
         private int _unsolvedCount = 0;
