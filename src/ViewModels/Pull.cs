@@ -136,6 +136,9 @@ namespace SourceGit.ViewModels
             if (SelectedRemote is not { } remote || SelectedBranch is not { } branch)
                 return (false, false);
 
+            if (!await OpenWorkbooksBeforePull.ConfirmAsync(_repo, Current, token) || token.IsCancellationRequested)
+                return (true, false);
+
             var onlySelectedRemoteBranch = OnlySelectedRemoteBranch;
             var pull = new Commands.Pull(
                 _repo.FullPath,

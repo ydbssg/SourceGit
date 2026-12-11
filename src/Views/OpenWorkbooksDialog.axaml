@@ -1,0 +1,44 @@
+<v:ChromelessWindow xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:v="using:SourceGit.Views"
+                    x:Class="SourceGit.Views.OpenWorkbooksDialog"
+                    x:Name="ThisControl"
+                    Icon="/App.ico"
+                    Title="{DynamicResource Text.OpenWorkbooks.Title}"
+                    Width="520"
+                    SizeToContent="Height"
+                    CanResize="False"
+                    ShowInTaskbar="False"
+                    WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,Auto">
+    <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
+      <Border Background="{DynamicResource Brush.TitleBar}"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
+              PointerPressed="BeginMoveWindow"/>
+      <TextBlock Classes="bold"
+                 Text="{DynamicResource Text.OpenWorkbooks.Title}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 IsHitTestVisible="False"/>
+      <v:CaptionButtons HorizontalAlignment="Right"
+                        IsCloseButtonOnly="True"
+                        IsVisible="{OnPlatform True, macOS=False}"/>
+    </Grid>
+
+    <StackPanel Grid.Row="1" Margin="16" Spacing="10">
+      <TextBlock x:Name="Message" Text="{DynamicResource Text.OpenWorkbooks.Message}" TextWrapping="Wrap"/>
+      <ScrollViewer x:Name="WorkbookList" MaxHeight="160" HorizontalScrollBarVisibility="Disabled">
+        <SelectableTextBlock x:Name="WorkbookPaths" TextWrapping="Wrap"/>
+      </ScrollViewer>
+    </StackPanel>
+
+    <StackPanel Grid.Row="2" x:Name="Buttons" Margin="16,0,16,16" Spacing="8"
+                Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="CloseWorkbooksButton" Classes="flat" Height="30" Padding="12,0"
+              Click="CloseWorkbooks" Content="{DynamicResource Text.OpenWorkbooks.Close}"/>
+      <Button Classes="flat" Height="30" MinWidth="80" HorizontalContentAlignment="Center"
+              Click="Continue" Content="{DynamicResource Text.OpenWorkbooks.Continue}"/>
+      <Button Classes="flat primary" Height="30" MinWidth="80" HorizontalContentAlignment="Center"
+              Click="Cancel" IsCancel="True" Content="{DynamicResource Text.Cancel}"/>
+    </StackPanel>
+  </Grid>
+</v:ChromelessWindow>

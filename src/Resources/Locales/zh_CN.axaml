@@ -1176,6 +1176,15 @@
   <x:String x:Key="Text.Worktree.Remove" xml:space="preserve">移除工作树</x:String>
   <x:String x:Key="Text.Worktree.Unlock" xml:space="preserve">解除工作树锁定</x:String>
   <x:String x:Key="Text.Yes" xml:space="preserve">好的</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Title" xml:space="preserve">Excel 表格打开中</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Message" xml:space="preserve">当前分支有表格正在 Excel 中打开，可能导致拉取失败。要继续操作吗？</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Close" xml:space="preserve">关闭表格</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Continue" xml:space="preserve">确认继续</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Closing" xml:space="preserve">正在等待 Excel 关闭表格…</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Closed" xml:space="preserve">列表中的表格已关闭。要继续操作吗？</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.StillOpen" xml:space="preserve">部分表格仍然打开。请检查 Excel，可重新尝试关闭或确认继续。</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.CheckFailed" xml:space="preserve">检查 Excel 打开的表格失败：{0}</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.BranchChanged" xml:space="preserve">当前分支已切换，请重新发起操作。</x:String>
   <x:String x:Key="Text.SpreadsheetMerge.Abort" xml:space="preserve">中止拉回</x:String>
   <x:String x:Key="Text.SpreadsheetMerge.Apply" xml:space="preserve">应用并继续</x:String>
   <x:String x:Key="Text.SpreadsheetMerge.Base" xml:space="preserve">基础版本</x:String>

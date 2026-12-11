@@ -1171,6 +1171,15 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Worktree.Remove" xml:space="preserve">Remove</x:String>
   <x:String x:Key="Text.Worktree.Unlock" xml:space="preserve">Unlock</x:String>
   <x:String x:Key="Text.Yes" xml:space="preserve">YES</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Title" xml:space="preserve">Excel workbooks are open</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Message" xml:space="preserve">Excel still has files from this branch open. Pulling may fail while they’re open. Continue anyway?</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Close" xml:space="preserve">Close Workbooks</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Continue" xml:space="preserve">Continue</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Closing" xml:space="preserve">Waiting for Excel to close the workbooks…</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Closed" xml:space="preserve">The listed workbooks are closed. Continue with this operation?</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.StillOpen" xml:space="preserve">Some workbooks are still open. Check Excel, then try closing them again or continue.</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.CheckFailed" xml:space="preserve">Couldn't check open Excel workbooks: {0}</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.BranchChanged" xml:space="preserve">The current branch changed. Start the operation again.</x:String>
   <x:String x:Key="Text.SpreadsheetMerge.Abort" xml:space="preserve">Abort Pull</x:String>
   <x:String x:Key="Text.SpreadsheetMerge.Apply" xml:space="preserve">Apply and Continue</x:String>
   <x:String x:Key="Text.SpreadsheetMerge.Base" xml:space="preserve">Base</x:String>

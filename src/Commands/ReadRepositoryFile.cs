@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -22,6 +23,18 @@ namespace SourceGit.Commands
         {
             var stream = await ReadGitOutputAsync(repo, ["cat-file", "blob", oid], null, cancellation).ConfigureAwait(false);
             return await HydrateAsync(repo, stream, cancellation).ConfigureAwait(false);
+        }
+
+        internal static async Task<string[]> ReadTrackedPathsAsync(string repo, IEnumerable<string> paths, CancellationToken cancellation)
+        {
+            var args = new List<string> { "ls-files", "--cached", "-z", "--" };
+            foreach (var path in paths)
+                args.Add($":(top,icase,literal){path}");
+
+            await using var stream = await ReadGitOutputAsync(repo, args.ToArray(), null, cancellation).ConfigureAwait(false);
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            var result = await reader.ReadToEndAsync(cancellation).ConfigureAwait(false);
+            return result.Split('\0', StringSplitOptions.RemoveEmptyEntries);
         }
 
         internal static async Task<string> ReadUnmergedAsync(string repo, CancellationToken cancellation)
