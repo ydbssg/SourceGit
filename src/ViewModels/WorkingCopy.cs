@@ -786,6 +786,14 @@ namespace SourceGit.ViewModels
 
         private async Task PullAndPushAsync(Models.Branch local, Models.Remote remote, Models.Branch upstream)
         {
+            // This route runs the Git command directly after committing. Check before
+            // validating the branch and worktree, since closing a workbook may save it.
+            var confirmed = await OpenWorkbooksBeforePull.ConfirmAsync(_repo, local, CancellationToken.None);
+            if (!confirmed)
+            {
+                return;
+            }
+
             var repo = _repo.FullPath;
             var log = _repo.CreateLog(App.Text("Operation.PullPush"));
             try

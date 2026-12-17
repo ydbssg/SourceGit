@@ -25,11 +25,19 @@ namespace SourceGit.Commands
             return await HydrateAsync(repo, stream, cancellation).ConfigureAwait(false);
         }
 
-        internal static async Task<string[]> ReadTrackedPathsAsync(string repo, IEnumerable<string> paths, CancellationToken cancellation)
+        internal static async Task<string[]> ReadTrackedWorkbookPathsAsync(string repo, IEnumerable<string> otherOpenPaths, CancellationToken cancellation)
         {
-            var args = new List<string> { "ls-files", "--cached", "-z", "--" };
-            foreach (var path in paths)
+            // Git limits the lock check to tracked workbooks, even when the editor cannot report a path.
+            // Keep literal matches for other formats (e.g. CSV) reported by Excel.
+            var args = new List<string>
+            {
+                "ls-files", "--cached", "-z", "--",
+                ":(top,icase)*.xls*", ":(top,icase)*.et", ":(top,icase)*.ods",
+            };
+            foreach (var path in otherOpenPaths)
+            {
                 args.Add($":(top,icase,literal){path}");
+            }
 
             await using var stream = await ReadGitOutputAsync(repo, args.ToArray(), null, cancellation).ConfigureAwait(false);
             using var reader = new StreamReader(stream, Encoding.UTF8);

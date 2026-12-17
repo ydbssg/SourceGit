@@ -1176,14 +1176,17 @@
   <x:String x:Key="Text.Worktree.Remove" xml:space="preserve">移除工作树</x:String>
   <x:String x:Key="Text.Worktree.Unlock" xml:space="preserve">解除工作树锁定</x:String>
   <x:String x:Key="Text.Yes" xml:space="preserve">好的</x:String>
-  <x:String x:Key="Text.OpenWorkbooks.Title" xml:space="preserve">Excel 表格打开中</x:String>
-  <x:String x:Key="Text.OpenWorkbooks.Message" xml:space="preserve">当前分支有表格正在 Excel 中打开，可能导致拉取失败。要继续操作吗？</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Title" xml:space="preserve">表格正在使用中</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Message" xml:space="preserve">当前分支的以下表格已打开或被占用，拉取可能失败。可先在 WPS 或 Excel 中保存并关闭表格，再点“重新检测”。</x:String>
   <x:String x:Key="Text.OpenWorkbooks.Close" xml:space="preserve">关闭表格</x:String>
-  <x:String x:Key="Text.OpenWorkbooks.Continue" xml:space="preserve">确认继续</x:String>
-  <x:String x:Key="Text.OpenWorkbooks.Closing" xml:space="preserve">正在等待 Excel 关闭表格…</x:String>
-  <x:String x:Key="Text.OpenWorkbooks.Closed" xml:space="preserve">列表中的表格已关闭。要继续操作吗？</x:String>
-  <x:String x:Key="Text.OpenWorkbooks.StillOpen" xml:space="preserve">部分表格仍然打开。请检查 Excel，可重新尝试关闭或确认继续。</x:String>
-  <x:String x:Key="Text.OpenWorkbooks.CheckFailed" xml:space="preserve">检查 Excel 打开的表格失败：{0}</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Recheck" xml:space="preserve">重新检测</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.ContinueAnyway" xml:space="preserve">仍然继续</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Continue" xml:space="preserve">继续</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Checking" xml:space="preserve">正在检查表格占用情况…</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Closing" xml:space="preserve">正在尝试关闭表格…</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.Closed" xml:space="preserve">未检测到占用的表格。要继续操作吗？</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.StillOpen" xml:space="preserve">以下表格仍被占用。请先在 WPS 或 Excel 中结束单元格编辑、处理弹窗，再点“关闭表格”。如果已手动关表，请点“重新检测”。</x:String>
+  <x:String x:Key="Text.OpenWorkbooks.CheckFailed" xml:space="preserve">检查表格占用情况失败，{0}</x:String>
   <x:String x:Key="Text.OpenWorkbooks.BranchChanged" xml:space="preserve">当前分支已切换，请重新发起操作。</x:String>
   <x:String x:Key="Text.SpreadsheetMerge.Abort" xml:space="preserve">中止拉回</x:String>
   <x:String x:Key="Text.SpreadsheetMerge.Apply" xml:space="preserve">应用并继续</x:String>

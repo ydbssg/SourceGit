@@ -13,11 +13,11 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
-        internal OpenWorkbooksDialog(Dictionary<string, string> workbooks, Func<IReadOnlySet<string>, Task<HashSet<string>>> closeWorkbooks)
+        internal OpenWorkbooksDialog(Dictionary<string, string> workbooks, Func<IReadOnlySet<string>, Task<Dictionary<string, string>>> checkWorkbooks)
             : this()
         {
             _workbooks = workbooks;
-            _closeWorkbooks = closeWorkbooks;
+            _checkWorkbooks = checkWorkbooks;
             RefreshList();
         }
 
@@ -26,29 +26,36 @@ namespace SourceGit.Views
             WorkbookPaths.Text = string.Join(Environment.NewLine, _workbooks.Values.OrderBy(path => path, StringComparer.OrdinalIgnoreCase));
             WorkbookList.IsVisible = _workbooks.Count > 0;
             CloseWorkbooksButton.IsEnabled = _workbooks.Count > 0;
+            ContinueButton.Content = App.Text(_workbooks.Count == 0 ? "OpenWorkbooks.Continue" : "OpenWorkbooks.ContinueAnyway");
         }
 
         private async void CloseWorkbooks(object sender, RoutedEventArgs e)
         {
+            var pathsToClose = _workbooks.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            await RefreshWorkbooksAsync(pathsToClose);
+        }
+
+        private async void Recheck(object sender, RoutedEventArgs e)
+        {
+            // Rechecking after a manual close must never close other open workbooks.
+            await RefreshWorkbooksAsync(null);
+        }
+
+        private async Task RefreshWorkbooksAsync(IReadOnlySet<string> pathsToClose)
+        {
             Buttons.IsEnabled = false;
             Closing += PreventCloseWhileWorking;
-            Message.Text = App.Text("OpenWorkbooks.Closing");
+            Message.Text = App.Text(pathsToClose == null ? "OpenWorkbooks.Checking" : "OpenWorkbooks.Closing");
             try
             {
-                var stillOpen = await _closeWorkbooks(_workbooks.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase));
-                foreach (var path in _workbooks.Keys.ToArray())
-                {
-                    if (!stillOpen.Contains(path))
-                        _workbooks.Remove(path);
-                }
-
+                _workbooks = await _checkWorkbooks(pathsToClose);
                 Message.Text = App.Text(_workbooks.Count == 0 ? "OpenWorkbooks.Closed" : "OpenWorkbooks.StillOpen");
                 RefreshList();
             }
             catch (Exception ex)
             {
                 Native.OS.LogException(ex);
-                Message.Text = App.Text("OpenWorkbooks.StillOpen");
+                Message.Text = App.Text("OpenWorkbooks.CheckFailed", ex.Message);
             }
             finally
             {
@@ -65,7 +72,7 @@ namespace SourceGit.Views
         private void Continue(object sender, RoutedEventArgs e) => Close(true);
         private void Cancel(object sender, RoutedEventArgs e) => Close(false);
 
-        private readonly Dictionary<string, string> _workbooks;
-        private readonly Func<IReadOnlySet<string>, Task<HashSet<string>>> _closeWorkbooks;
+        private Dictionary<string, string> _workbooks;
+        private readonly Func<IReadOnlySet<string>, Task<Dictionary<string, string>>> _checkWorkbooks;
     }
 }
