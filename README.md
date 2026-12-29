@@ -1,6 +1,6 @@
 # SourceGit（ydbssg）
 
-这是一份可以克隆使用的 SourceGit。基线是上游 [sourcegit](https://github.com/sourcegit-org/sourcegit) v2026.25，并带有作者名方框，以及从 SparkSourceGit 移植的功能：GitLab 合并请求、表格差异和拉取冲突合并、MiniFire 配置表差异、Git 输出中文、提交后拉取再推送、托盘图标、Codex Dark 主题。
+这是一份可以克隆使用的 SourceGit。基线是上游 [sourcegit](https://github.com/sourcegit-org/sourcegit) v2026.26，并带有作者名方框，以及从 SparkSourceGit 移植的功能：GitLab 合并请求、表格差异和拉取冲突合并、MiniFire 配置表差异、Git 输出中文、提交后拉取再推送、托盘图标、Codex Dark 主题。
 
 ## 直接运行 Windows 压缩包
 
@@ -51,7 +51,7 @@ dotnet publish src\SourceGit.csproj -c Release -r win-x64 --self-contained true 
 * Supports Windows/macOS/Linux
 * Opensource/Free
 * Fast
-* Deutsch/English/Español/Bahasa Indonesia/Français/Italiano/Português/Русский/Українська/简体中文/繁體中文/日本語/தமிழ் (Tamil)/한국어
+* Català/Deutsch/Ελληνικά/English/Español/Français/עברית/Bahasa Indonesia/Italiano/Português (Brasil)/Українська/Русский/简体中文/繁體中文/日本語/தமிழ் (Tamil)/한국어
 * Built-in light/dark themes
 * Customize theme
 * Visual commit graph
@@ -74,7 +74,7 @@ dotnet publish src\SourceGit.csproj -c Release -r win-x64 --self-contained true 
   * Blame
   * Revision Diffs
   * Branch Diff
-  * Image Diff - Side-By-Side/Swipe/Blend
+  * Image Diff - Side-By-Side/Swipe/Blend/Difference
 * Git command logs
 * Search commits
 * GitFlow
@@ -83,7 +83,7 @@ dotnet publish src\SourceGit.csproj -c Release -r win-x64 --self-contained true 
 * Issue Link
 * Workspace
 * Custom Action
-* Create PR on GitHub/Gitlab/Gitea/Gitee/Bitbucket...
+* Create PR on GitHub/GitLab/Gitea/Gitee/Bitbucket/Azure DevOps...
 * Using AI to generate commit message
 * Built-in conventional commit message helper.
 
@@ -122,7 +122,7 @@ For **Windows** users:
 > `git-flow` is no longer shipped with **Git for Windows** since `2.51.1`. You can use it by following these steps:
 >  * Download [git-flow-next](https://github.com/gittower/git-flow-next/releases)
 >  * Unzip & Rename the `git-flow-next` to `git-flow`
->  * Copy to `$GIT_INSTALL_DIR/cmd` or just add its path to you `PATH` directly
+>  * Copy to `$GIT_INSTALL_DIR/cmd` or just add its path to your `PATH` directly
 
 For **macOS** users:
 
@@ -182,7 +182,7 @@ For **Linux** users:
 
 ## Commandline arguments
 
-Users can also launcher `SourceGit` from commandline. Usage:
+Users can also launch `SourceGit` from commandline. Usage:
 
 ```
 <SOURCEGIT_EXEC> <DIR>                       // Open repository in existing `SourceGit` instance or a new one
@@ -192,7 +192,7 @@ Users can also launcher `SourceGit` from commandline. Usage:
 
 ## OpenAI
 
-This software supports using OpenAI or other AI service that has an OpenAI compatible HTTP API to generate commit message. You need configurate the service in `Preference` window.
+This software supports using OpenAI or other AI service that has an OpenAI compatible HTTP API to generate commit message. You need configure the service in `Preference` window.
 
 For `OpenAI`:
 
@@ -291,7 +291,7 @@ Everyone is welcome to submit a PR. Please make sure your PR is based on the lat
 This project has a submodule in `depends/AvaloniaEdit` which is a custom fork of [Official AvaloniaEdit](https://github.com/AvaloniaUI/AvaloniaEdit). 
 Please make sure it is initialized - enable `--recurse-submodules` option while cloning or run `git submodule update --init` after cloned.
 
-In short, here are the commands to get started once [.NET tools are installed](https://dotnet.microsoft.com/en-us/download):
+In short, here are the commands to get started once [.NET 10 SDK is installed](https://dotnet.microsoft.com/en-us/download):
 
 ```sh
 dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org
