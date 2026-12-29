@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Text;
 
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -53,7 +52,6 @@ namespace SourceGit.Views
 
                 var selectedSingleFolder = selection.IsSingleFolder;
                 var fullPathOfFolder = selectedSingleFolder ? vm.GetAbsPath(selection.SingleFolderPath) : null;
-                var relativePathOfFolder = selectedSingleFolder ? selection.SingleFolderPath : null;
 
                 var menu = new ContextMenu();
                 if (selection.Count == 1)
@@ -112,33 +110,11 @@ namespace SourceGit.Views
                         ev.Handled = true;
                     };
 
-                    var copyPath = new MenuItem();
-                    copyPath.Header = App.Text("CopyPath");
-                    copyPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                    copyPath.Tag = OperatingSystem.IsMacOS() ? "⌘+C" : "Ctrl+C";
-                    copyPath.Click += async (_, ev) =>
-                    {
-                        await this.CopyTextAsync(selectedSingleFolder ? relativePathOfFolder : change.Path);
-                        ev.Handled = true;
-                    };
-
-                    var copyFullPath = new MenuItem();
-                    copyFullPath.Header = App.Text("CopyFullPath");
-                    copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
-                    copyFullPath.Click += async (_, ev) =>
-                    {
-                        await this.CopyTextAsync(selectedSingleFolder ? fullPathOfFolder : changeFullPath);
-                        ev.Handled = true;
-                    };
-
                     menu.Items.Add(patch);
                     menu.Items.Add(new MenuItem() { Header = "-" });
                     menu.Items.Add(resetToLeft);
                     menu.Items.Add(resetToRight);
                     menu.Items.Add(new MenuItem() { Header = "-" });
-                    menu.Items.Add(copyPath);
-                    menu.Items.Add(copyFullPath);
                 }
                 else
                 {
@@ -178,59 +154,15 @@ namespace SourceGit.Views
                         ev.Handled = true;
                     };
 
-                    var copyPath = new MenuItem();
-                    copyPath.Header = App.Text("CopyPath");
-                    copyPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                    copyPath.Tag = OperatingSystem.IsMacOS() ? "⌘+C" : "Ctrl+C";
-                    copyPath.Click += async (_, ev) =>
-                    {
-                        if (selectedSingleFolder)
-                        {
-                            await this.CopyTextAsync(relativePathOfFolder);
-                        }
-                        else
-                        {
-                            var builder = new StringBuilder();
-                            foreach (var c in selection.Changes)
-                                builder.AppendLine(c.Path);
-
-                            await this.CopyTextAsync(builder.ToString());
-                        }
-
-                        ev.Handled = true;
-                    };
-
-                    var copyFullPath = new MenuItem();
-                    copyFullPath.Header = App.Text("CopyFullPath");
-                    copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
-                    copyFullPath.Click += async (_, ev) =>
-                    {
-                        if (selectedSingleFolder)
-                        {
-                            await this.CopyTextAsync(fullPathOfFolder);
-                        }
-                        else
-                        {
-                            var builder = new StringBuilder();
-                            foreach (var c in selection.Changes)
-                                builder.AppendLine(vm.GetAbsPath(c.Path));
-
-                            await this.CopyTextAsync(builder.ToString());
-                        }
-
-                        ev.Handled = true;
-                    };
-
                     menu.Items.Add(patch);
                     menu.Items.Add(new MenuItem() { Header = "-" });
                     menu.Items.Add(resetToLeft);
                     menu.Items.Add(resetToRight);
                     menu.Items.Add(new MenuItem() { Header = "-" });
-                    menu.Items.Add(copyPath);
-                    menu.Items.Add(copyFullPath);
                 }
 
+                var fileCopy = new FilePathCopy(selection, vm.GetAbsPath);
+                fileCopy.AddMenuItems(this, menu);
                 menu.Open(sender as Control);
             }
 
@@ -279,25 +211,10 @@ namespace SourceGit.Views
                 return;
 
             var cmdKey = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
-            if (e.Key == Key.C && e.KeyModifiers.HasFlag(cmdKey))
+            if (FilePathCopy.GetShortcut(e) is { } format)
             {
-                var builder = new StringBuilder();
-                var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-                if (selection.IsSingleFolder)
-                {
-                    builder.Append(copyAbsPath ? vm.GetAbsPath(selection.SingleFolderPath) : selection.SingleFolderPath);
-                }
-                else if (selection.Changes.Count == 1)
-                {
-                    builder.Append(copyAbsPath ? vm.GetAbsPath(selection.Changes[0].Path) : selection.Changes[0].Path);
-                }
-                else
-                {
-                    foreach (var c in selection.Changes)
-                        builder.AppendLine(copyAbsPath ? vm.GetAbsPath(c.Path) : c.Path);
-                }
-
-                await this.CopyTextAsync(builder.ToString());
+                var fileCopy = new FilePathCopy(selection, vm.GetAbsPath);
+                await this.CopyTextAsync(fileCopy.GetText(format));
                 e.Handled = true;
             }
             else if (e.Key == Key.F && e.KeyModifiers == cmdKey)

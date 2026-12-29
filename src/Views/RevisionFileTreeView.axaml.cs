@@ -166,17 +166,14 @@ namespace SourceGit.Views
                         e.Handled = true;
                     }
                 }
-                else if (e.Key == Key.C &&
-                    e.KeyModifiers.HasFlag(OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control))
+                else if (FilePathCopy.GetShortcut(e) is { } format)
                 {
                     var detailView = this.FindAncestorOfType<CommitDetail>();
                     if (detailView is { DataContext: ViewModels.CommitDetail detail })
                     {
                         var path = node.Backend?.Path ?? string.Empty;
-                        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-                            path = detail.GetAbsPath(path);
-
-                        await this.CopyTextAsync(path);
+                        var fileCopy = new FilePathCopy(path, detail.GetAbsPath, node.IsFolder);
+                        await this.CopyTextAsync(fileCopy.GetText(format));
                         e.Handled = true;
                     }
                 }
@@ -508,33 +505,13 @@ namespace SourceGit.Views
                 ev.Handled = true;
             };
 
-            var copyPath = new MenuItem();
-            copyPath.Header = App.Text("CopyPath");
-            copyPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyPath.Tag = OperatingSystem.IsMacOS() ? "⌘+C" : "Ctrl+C";
-            copyPath.Click += async (_, ev) =>
-            {
-                await this.CopyTextAsync(path);
-                ev.Handled = true;
-            };
-
-            var copyFullPath = new MenuItem();
-            copyFullPath.Header = App.Text("CopyFullPath");
-            copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
-            copyFullPath.Click += async (_, e) =>
-            {
-                await this.CopyTextAsync(fullPath);
-                e.Handled = true;
-            };
-
             var menu = new ContextMenu();
             menu.Items.Add(explore);
             menu.Items.Add(new MenuItem() { Header = "-" });
             menu.Items.Add(history);
             menu.Items.Add(new MenuItem() { Header = "-" });
-            menu.Items.Add(copyPath);
-            menu.Items.Add(copyFullPath);
+            var fileCopy = new FilePathCopy(path, _ => fullPath, isFolder: true);
+            fileCopy.AddMenuItems(this, menu);
             return menu;
         }
 
@@ -758,28 +735,8 @@ namespace SourceGit.Views
                 menu.Items.Add(new MenuItem() { Header = "-" });
             }
 
-            var copyPath = new MenuItem();
-            copyPath.Header = App.Text("CopyPath");
-            copyPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyPath.Tag = OperatingSystem.IsMacOS() ? "⌘+C" : "Ctrl+C";
-            copyPath.Click += async (_, ev) =>
-            {
-                await this.CopyTextAsync(file.Path);
-                ev.Handled = true;
-            };
-
-            var copyFullPath = new MenuItem();
-            copyFullPath.Header = App.Text("CopyFullPath");
-            copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
-            copyFullPath.Click += async (_, e) =>
-            {
-                await this.CopyTextAsync(fullPath);
-                e.Handled = true;
-            };
-
-            menu.Items.Add(copyPath);
-            menu.Items.Add(copyFullPath);
+            var fileCopy = new FilePathCopy(file.Path, vm.GetAbsPath);
+            fileCopy.AddMenuItems(this, menu);
             return menu;
         }
 

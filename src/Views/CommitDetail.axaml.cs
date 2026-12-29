@@ -272,28 +272,8 @@ namespace SourceGit.Views
                 menu.Items.Add(new MenuItem() { Header = "-" });
             }
 
-            var copyPath = new MenuItem();
-            copyPath.Header = App.Text("CopyPath");
-            copyPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyPath.Tag = OperatingSystem.IsMacOS() ? "⌘+C" : "Ctrl+C";
-            copyPath.Click += async (_, ev) =>
-            {
-                await this.CopyTextAsync(change.Path);
-                ev.Handled = true;
-            };
-
-            var copyFullPath = new MenuItem();
-            copyFullPath.Header = App.Text("CopyFullPath");
-            copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
-            copyFullPath.Click += async (_, e) =>
-            {
-                await this.CopyTextAsync(fullPath);
-                e.Handled = true;
-            };
-
-            menu.Items.Add(copyPath);
-            menu.Items.Add(copyFullPath);
+            var fileCopy = new FilePathCopy(change.Path, vm.GetAbsPath);
+            fileCopy.AddMenuItems(this, menu);
             return menu;
         }
 
@@ -318,14 +298,10 @@ namespace SourceGit.Views
             if (sender is not ListBox { SelectedItem: Models.Change change })
                 return;
 
-            if (e.Key == Key.C &&
-                e.KeyModifiers.HasFlag(OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control))
+            if (FilePathCopy.GetShortcut(e) is { } format)
             {
-                if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-                    await this.CopyTextAsync(vm.GetAbsPath(change.Path));
-                else
-                    await this.CopyTextAsync(change.Path);
-
+                var fileCopy = new FilePathCopy(change.Path, vm.GetAbsPath);
+                await this.CopyTextAsync(fileCopy.GetText(format));
                 e.Handled = true;
                 return;
             }

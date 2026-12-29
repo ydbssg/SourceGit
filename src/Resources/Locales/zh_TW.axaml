@@ -326,6 +326,8 @@
   <x:String x:Key="Text.Copy" xml:space="preserve">複製</x:String>
   <x:String x:Key="Text.CopyAllText" xml:space="preserve">複製全部內容</x:String>
   <x:String x:Key="Text.CopyAsPatch" xml:space="preserve">複製為修補檔</x:String>
+  <x:String x:Key="Text.CopyFileName" xml:space="preserve">複製檔名（不含副檔名）</x:String>
+  <x:String x:Key="Text.CopyFolderName" xml:space="preserve">複製資料夾名稱</x:String>
   <x:String x:Key="Text.CopyFullPath" xml:space="preserve">複製完整路徑</x:String>
   <x:String x:Key="Text.CopyPath" xml:space="preserve">複製路徑</x:String>
   <x:String x:Key="Text.CreateBranch" xml:space="preserve">新增分支...</x:String>
